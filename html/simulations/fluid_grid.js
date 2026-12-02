@@ -10,7 +10,7 @@ let v_prev = new Array(size).fill(0);
 let dens = new Array(size).fill(0);
 let dens_prev = new Array(size).fill(0);
 let source = new Array(size).fill(0);
-const IX = (i, j) => i + (N + 2) * j;
+const IX = (i, j) => {if (i<N+2 && i>-1 && j<N+2 && j>-1) return i + (N + 2) * j};
 function add_source(x, s, dt) {
   for (let i = 0; i < size; i++) {
     x[i] += dt * s[i];
@@ -178,6 +178,11 @@ const toggle_paint = document.getElementById("toggle_paint")
 toggle_paint.addEventListener("click", () => {
   do_paint = !do_paint;
 });
+let input_density=0
+const dens_slider = document.getElementById("densitySlider");
+dens_slider.addEventListener("input", (e)=>{
+  input_density=parseFloat(e.target.value);
+});
 class UserInteraction {
   constructor(canvas) {
     this.canvas = canvas;
@@ -208,7 +213,7 @@ class UserInteraction {
         if (do_paint) {
           for (let i2 = -5; i2 < 6; i2++) {
             for (let j2 = -5; j2 < 6; j2++) {
-              dens[IX(i + i2, j + j2)] = 1;
+              dens[IX(i + i2, j + j2)] = input_density;
               u_prev[IX(i + i2, j + j2)] = 0;
               v_prev[IX(i + i2, j + j2)] = 0;
             }
