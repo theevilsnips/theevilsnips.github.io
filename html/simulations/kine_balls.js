@@ -41,8 +41,10 @@ let restitution = 0.8;          // Coefficient of restitution
 let gravity_enabled = true;
 let collisions_enabled = true;
 let balls = [];
-let ball_ids= [];
-let dt=0;
+let ball_ids = [];
+let dt = 0;
+let mass = 1;
+let radius = 20;
 
 class Ball {
   constructor(x, y, radius, color, id, vel = new Vector2D(), mass = 1) {
@@ -51,8 +53,8 @@ class Ball {
     this.color = color;
     this.mass = mass;
     this.vel = vel;
-    this.is_pinned=false;
-    this.id=id;
+    this.is_pinned = false;
+    this.id = id;
   }
 
   draw() {
@@ -75,9 +77,9 @@ class Ball {
   move() {
     if (this.is_pinned) return;
     if (gravity_enabled) {
-      this.vel = this.vel.add(new Vector2D(0, gravity).multiply(60*dt));
+      this.vel = this.vel.add(new Vector2D(0, gravity).multiply(60 * dt));
     }
-    this.pos = this.pos.add(this.vel.multiply(60*dt));
+    this.pos = this.pos.add(this.vel.multiply(60 * dt));
   }
 
   // Clamp position back inside the canvas and reflect velocity only if it
@@ -105,7 +107,9 @@ function resolve_collision(a, b) {
   const delta = b.pos.add(a.pos.multiply(-1));
   const dist = delta.length();
   const min_dist = a.radius + b.radius;
+
   if (dist >= min_dist) return; // No overlap
+  if (a.mass == 0 && b.mass == 0) return;
 
   const n = delta.unit_vector();                 // collision normal (a -> b)
   const t = new Vector2D(-n.y, n.x);             // tangent
@@ -133,10 +137,10 @@ function resolve_collision(a, b) {
   a.vel = n.multiply(v1n_new).add(t.multiply(v1t));
   b.vel = n.multiply(v2n_new).add(t.multiply(v2t));
 }
-const id_gen= () => Math.floor(Math.random()*(2**32));
+const id_gen = () => Math.floor(Math.random() * (2 ** 32));
 
 function init() {
-  ball_ids =[];
+  ball_ids = [];
   balls = [];
   const radius = 20;
   for (let i = 0; i < 10; i++) {
@@ -150,7 +154,7 @@ function init() {
     }
     const color = `hsl(${Math.random() * 360}, 100%, 50%)`;
     const velocity = new Vector2D(4 * (2 * Math.random() - 1), 4 * (2 * Math.random() - 1));
-    const id=id_gen();
+    const id = id_gen();
     ball_ids.push(id);
     balls.push(new Ball(x, y, radius, color, id, velocity));
   }
@@ -180,14 +184,15 @@ function step() {
 }
 
 let animationId = null;
-let time_last=0;
+let time_last = 0;
+
 function animate(time) {
   animationId = requestAnimationFrame(animate);
-  dt=(time-time_last)*0.001;
+  dt = (time - time_last) * 0.001;
   //console.log(dt);
   step();
   render();
-  time_last=time;
+  time_last = time;
 }
 
 function start() {
@@ -203,10 +208,10 @@ function stop() {
 
 init();
 start();
-function find_ball_by_xy(x,y) {
+function find_ball_by_xy(x, y) {
   let ball;
   for (ball of balls) {
-    if (ball.pos.add(new Vector2D(-x,-y)).length()<ball.radius) return ball;
+    if (ball.pos.add(new Vector2D(-x, -y)).length() < ball.radius) return ball;
   }
   return null
 }
@@ -222,13 +227,14 @@ class UserInteraction {
       this.isDragging = true;
       this.lastX = e.clientX - rect.left;
       this.lastY = e.clientY - rect.top;
-      this.ball=find_ball_by_xy(this.lastX,this.lastY);
-      if (this.ball !=null) {
-      this.ball.is_pinned=true;
+      this.ball = find_ball_by_xy(this.lastX, this.lastY);
+      if (this.ball != null) {
+        this.ball.is_pinned = true;
       } else {
-        const id=id_gen();
+        const id = id_gen();
         ball_ids.push(id);
-        balls.push(new Ball(this.lastX,this.lastY, 20, `hsl(${Math.random() * 360}, 100%, 50%)`, id));
+        balls.push(new Ball(this.lastX, this.lastY, radius, `hsl(${Math.random() * 360}, 100%, 50%)`, id, new Vector2D(), mass));
+        //console.log('Ball generated')
       }
     });
 
@@ -241,38 +247,38 @@ class UserInteraction {
         // Calculate the change in position
         const dx = currentX - this.lastX;
         const dy = currentY - this.lastY;
-       
-        
-        //console.log("Drag");
-        if (this.ball==null) return;
-        
-        this.ball.pos=new Vector2D(currentX,currentY);
-        this.ball.vel=new Vector2D(dx,dy);
-        this.lastX=currentX;
-        this.lastY=currentY;
+
+
+        //console.log('Drag');
+        if (this.ball == null) return;
+
+        this.ball.pos = new Vector2D(currentX, currentY);
+        this.ball.vel = new Vector2D(dx, dy);
+        this.lastX = currentX;
+        this.lastY = currentY;
       }
     });
 
     this.canvas.addEventListener('mouseup', () => {
       this.isDragging = false;
-      if (this.ball==null) return;
+      if (this.ball == null) return;
       this.ball.is_pinned = false;
     });
 
     this.canvas.addEventListener('mouseleave', () => {
       this.isDragging = false;
-      if (this.ball==null) return;
+      if (this.ball == null) return;
       this.ball.is_pinned = false;
     });
 
-    this.canvas.addEventListener("auxclick", () => {
+    this.canvas.addEventListener('auxclick', () => {
       const rect = this.canvas.getBoundingClientRect();
-      
-      this.ball=find_ball_by_xy(this.lastX,this.lastY);
-      if (this.ball==null) return;
-      const id=ball_ids.indexOf(this.ball.id);
-      ball_ids.splice(id,1);
-      balls.splice(id,1);
+
+      this.ball = find_ball_by_xy(this.lastX, this.lastY);
+      if (this.ball == null) return;
+      const id = ball_ids.indexOf(this.ball.id);
+      ball_ids.splice(id, 1);
+      balls.splice(id, 1);
     });
   }
 }
@@ -290,4 +296,9 @@ document.getElementById('gravityToggleButton').addEventListener('click', () => {
 document.getElementById('restitutionSlider').addEventListener('input', (event) => {
   restitution = parseFloat(event.target.value);
 });
-let debug_text = document.getElementById("debug");
+document.getElementById('radiusSlider').addEventListener('input', (event) => {
+  radius = parseFloat(event.target.value);
+});
+document.getElementById('massSlider').addEventListener('input', (event) => {
+  mass = parseFloat(event.target.value);
+});
