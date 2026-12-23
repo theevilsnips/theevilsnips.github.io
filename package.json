@@ -1,4 +1,5 @@
 {
+  "name": "github-pages",
   "dependencies": {
     "build": "^0.1.4",
     "three": "^0.188.0"
