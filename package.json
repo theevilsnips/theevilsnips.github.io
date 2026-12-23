@@ -5,5 +5,8 @@
   },
   "devDependencies": {
     "vite": "^8.4.5"
+  },
+  "scripts": {
+    "build": "vite build"
   }
 }
