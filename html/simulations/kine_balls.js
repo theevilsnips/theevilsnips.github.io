@@ -35,8 +35,8 @@ class Vector2D {
     return new Vector2D(this.x, this.y);
   }
 }
-
-const gravity = 0.1;            // Gravity acceleration (per frame)
+/*
+let gravity = 0.1;            // Gravity acceleration (per frame)
 let restitution = 0.8;          // Coefficient of restitution
 let gravity_enabled = true;
 let collisions_enabled = true;
@@ -45,7 +45,7 @@ let ball_ids = [];
 let dt = 0;
 let mass = 1;
 let radius = 20;
-
+*/
 class Ball {
   constructor(x, y, radius, color, id, vel = new Vector2D(), mass = 1) {
     this.pos = new Vector2D(x, y);
